@@ -12,7 +12,7 @@ programmatically.
 - **Interactive theme selection**
 - **Download themes** directly from GitHub repositories
 - **Automatic backups** of your configuration before each switch
-- **Non-destructive merging** of theme files with your main config
+- **Theme imports** that preserve settings in your main config
 - **Cross-platform** support (Linux, macOS, Windows)
 
 ## Quick start
@@ -158,6 +158,19 @@ ats --select monokai.toml
 
 The `--select` option takes a filename relative to your themes directory.
 
+### Troubleshooting: The selected theme doesn't change the colors
+
+[Alacritty loads its main config after imported files](https://alacritty.org/config-alacritty.html#general),
+so colors defined directly in `alacritty.toml` override the same colors in the
+selected theme. The default CachyOS config, for example, defines
+`[colors.primary]`, `[colors.normal]`, and `[colors.bright]` directly.
+
+To let the theme supply those colors, back up your active `alacritty.toml`
+(usually `~/.config/alacritty/alacritty.toml`), remove those sections and their
+entries from the file, and run `ats` again. To keep the old palette as a
+selectable theme, copy the sections to a separate `.toml` file in your themes
+directory before removing them.
+
 ### Create custom themes
 
 Create a TOML file in your themes directory (`~/.config/alacritty/themes` by
@@ -233,13 +246,11 @@ ats --themes ~/my-alacritty-themes
 When you apply a theme, `alacritty-theme-switch`:
 
 1. Creates a backup of your current Alacritty config
-2. Reads your main config file and the selected theme file
-3. Merges the theme into your config (theme values override existing values)
-4. Writes the merged config back to your main config file
-5. Saves the theme name to `.selected_theme` for tracking
+2. Removes existing imports of themes from your themes directory and appends the
+   selected theme to `[general].import`, keeping other imports
+3. Writes the updated config back to your main config file
 
-**Note:** Comments in your main config file are removed during the merge process
-due to TOML parsing limitations.
+**Note:** Rewriting the config removes comments due to TOML parsing limitations.
 
 ## Platform support
 
