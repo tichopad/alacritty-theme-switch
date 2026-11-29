@@ -1,4 +1,59 @@
 /**
+ * Lists conflicting color settings because Alacritty loads the main config last.
+ *
+ * @param config - Parsed main Alacritty config
+ * @param theme - Parsed selected theme
+ * @returns Sorted dotted paths for theme colors replaced by the main config
+ * @example
+ * getOverriddenColorPaths(
+ *   { colors: { primary: { background: "#111111" } } },
+ *   { colors: { primary: { background: "#222222" } } },
+ * ); // ["colors.primary.background"]
+ */
+export function getOverriddenColorPaths(
+  config: Record<string, unknown>,
+  theme: Record<string, unknown>,
+): string[] {
+  if (!Object.hasOwn(config, "colors") || !Object.hasOwn(theme, "colors")) {
+    return [];
+  }
+
+  return findReplacedPaths(config.colors, theme.colors, "colors").sort();
+}
+
+function findReplacedPaths(
+  local: unknown,
+  imported: unknown,
+  path: string,
+): string[] {
+  if (isTable(local) && isTable(imported)) {
+    return Object.keys(imported).flatMap((key) =>
+      Object.hasOwn(local, key)
+        ? findReplacedPaths(local[key], imported[key], `${path}.${key}`)
+        : []
+    );
+  }
+
+  // Alacritty appends local array entries to imported ones.
+  if (
+    Object.is(local, imported) ||
+    (Array.isArray(local) && Array.isArray(imported))
+  ) {
+    return [];
+  }
+
+  return [path];
+}
+
+function isTable(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+/**
  * Detects whether a theme is light or dark based on its background color.
  *
  * @param theme - Parsed theme content

@@ -9,6 +9,7 @@ import {
 import { clearThemesCommand } from "./commands/clear-themes.ts";
 import { downloadThemesCommand } from "./commands/download-themes.ts";
 import { createThemeManager } from "./theme-manager/theme-manager.ts";
+import { getOverriddenColorPaths } from "./utils/theme-utils.ts";
 
 const args = getArgs(Deno.args, getHomeDir(Deno.build.os), Deno.build.os);
 
@@ -117,43 +118,35 @@ if (managerResult.isErr()) {
 
 const manager = managerResult.value;
 
-// Handle --select flag which skips the interactive prompt
-if (args.select !== undefined) {
-  await manager
-    .applyThemeByFilename(args.select)
-    .match(
-      (appliedTheme) => {
-        console.log(`Applied theme ${bold(appliedTheme.label)} ✅`);
-        Deno.exit(0);
-      },
-      (error) => {
-        console.log("Failed to apply theme! ❌");
-        console.error(error);
-        Deno.exit(1);
-      },
+const applyResult = args.select !== undefined
+  ? manager.applyThemeByFilename(args.select)
+  : interactiveThemesSelection(manager)
+    .andThen((selectedTheme) => manager.applyTheme(selectedTheme));
+
+await applyResult.match(
+  (appliedTheme) => {
+    console.log(`Applied theme ${bold(appliedTheme.label)} ✅`);
+    const overrides = getOverriddenColorPaths(
+      manager.getConfig(),
+      appliedTheme.themeContent,
     );
-  Deno.exit(0);
-}
-
-// Else display interactive prompt
-await interactiveThemesSelection(manager)
-  .andThen((selectedTheme) => manager.applyTheme(selectedTheme))
-  .match(
-    (appliedTheme) => {
-      console.log(`Applied theme ${bold(appliedTheme.label)} ✅`);
+    if (overrides.length > 0) {
+      console.warn(
+        `Warning: ${args.config} overrides theme colors: ${
+          overrides.join(", ")
+        }`,
+      );
+    }
+    Deno.exit(0);
+  },
+  (error) => {
+    if (error._tag === "ExitPromptError") {
+      console.log("Cancelled. ✅");
       Deno.exit(0);
-    },
-    (error) => {
-      // Handle (SIGINT) Ctrl+C gracefully
-      if (error._tag === "ExitPromptError") {
-        console.log("Cancelled. ✅");
-        Deno.exit(0);
-      }
+    }
 
-      console.log("Failed to apply theme! ❌");
-      console.error(error);
-      Deno.exit(1);
-    },
-  );
-
-Deno.exit(0);
+    console.log("Failed to apply theme! ❌");
+    console.error(error);
+    Deno.exit(1);
+  },
+);

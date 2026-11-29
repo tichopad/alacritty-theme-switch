@@ -165,6 +165,12 @@ so colors defined directly in `alacritty.toml` override the same colors in the
 selected theme. The default CachyOS config, for example, defines
 `[colors.primary]`, `[colors.normal]`, and `[colors.bright]` directly.
 
+When you switch themes interactively or with `--select`, `ats` warns on stderr
+if the main config overrides any of the selected theme's colors with different
+values. The warning lists the settings that take precedence, such as
+`colors.primary.background`. The theme import still succeeds and your local
+color settings stay in place.
+
 To let the theme supply those colors, back up your active `alacritty.toml`
 (usually `~/.config/alacritty/alacritty.toml`), remove those sections and their
 entries from the file, and run `ats` again. To keep the old palette as a

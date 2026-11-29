@@ -1,6 +1,47 @@
 import { assertEquals } from "@std/assert";
 import { unslugify } from "../../src/utils/string-utils.ts";
+import { getOverriddenColorPaths } from "../../src/utils/theme-utils.ts";
 import { isToml } from "../../src/utils/toml-utils.ts";
+
+Deno.test("getOverriddenColorPaths: reports only conflicting color settings", () => {
+  const config = {
+    colors: {
+      primary: { background: "#111111", foreground: "#eeeeee" },
+      normal: { red: "#aa0000", blue: "#0000aa" },
+      bright: { red: "#ff0000" },
+      search: { matches: { background: "#333333" } },
+    },
+    window: { opacity: 0.9 },
+  };
+  const theme = {
+    colors: {
+      primary: { background: "#222222", foreground: "#eeeeee" },
+      normal: { red: "#bb0000", green: "#00bb00" },
+      bright: { red: "#dd0000" },
+      search: { matches: { background: "#444444" } },
+    },
+    window: { opacity: 0.8 },
+  };
+
+  assertEquals(getOverriddenColorPaths(config, theme), [
+    "colors.bright.red",
+    "colors.normal.red",
+    "colors.primary.background",
+    "colors.search.matches.background",
+  ]);
+});
+
+Deno.test("getOverriddenColorPaths: ignores missing colors and merged arrays", () => {
+  const config = {
+    colors: { indexed_colors: [{ index: 16, color: "#111111" }] },
+  };
+  const theme = {
+    colors: { indexed_colors: [{ index: 16, color: "#222222" }] },
+  };
+  assertEquals(getOverriddenColorPaths({}, theme), []);
+  assertEquals(getOverriddenColorPaths(config, {}), []);
+  assertEquals(getOverriddenColorPaths(config, theme), []);
+});
 
 Deno.test("unslugify: basic underscore replacement", () => {
   assertEquals(unslugify("monokai_pro.toml"), "Monokai Pro");
