@@ -24,12 +24,12 @@ jobs:
       npm_tag: ${{ steps.version_info.outputs.npm_tag }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@v2.0.5
         with:
-          deno-version: v2.5.x
+          deno-version: v2.9.x
 
       - name: Determine version and npm tag
         id: version_info
@@ -75,20 +75,20 @@ jobs:
       id-token: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@v2.0.5
         with:
-          deno-version: v2.5.x
+          deno-version: v2.9.x
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           registry-url: https://registry.npmjs.org/
 
       - name: Bump deno.json version
@@ -138,12 +138,12 @@ jobs:
             output: ats-windows-x86_64.exe
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@v2.0.5
         with:
-          deno-version: v2.5.x
+          deno-version: v2.9.x
 
       - name: Compile binary
         run: |
@@ -183,7 +183,7 @@ jobs:
       - build-binaries
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Wait for binaries to be available
         run: |
