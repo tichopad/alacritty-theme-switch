@@ -1,6 +1,6 @@
 {
   "name": "@tichopad/alacritty-theme-switch",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "license": "MIT",
   "tasks": {
     "preflight": "deno fmt && deno lint && deno check && deno task test",
