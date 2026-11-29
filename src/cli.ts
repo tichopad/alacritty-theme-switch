@@ -185,8 +185,9 @@ export function interactiveThemesSelection(themeManager: IThemeManager) {
           return true;
         }
         // Match on brightness
-        if (/^light|dark$/i.test(input)) {
-          return theme.brightness === input.trim().toLowerCase();
+        const brightness = input.trim().toLowerCase();
+        if (brightness === "light" || brightness === "dark") {
+          return theme.brightness === brightness;
         }
         // Dumb fuzzy matching
         const inputWords = input.split(/\s+/);
